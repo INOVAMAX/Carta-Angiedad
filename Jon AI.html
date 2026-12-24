@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mi Clon en Web</title>
+  <title>Jon AI</title>
   <style>
     :root {
       --user-bg: #b91c1c;
@@ -21,7 +21,6 @@
       color: #f3eaea;
     }
 
-    /* Pantalla de acceso (pide la API key disfrazada de contraseña) */
     #lock-screen {
       max-width: 380px;
       margin: 80px auto;
@@ -79,7 +78,7 @@
       display: none;
     }
 
-    /* Confeti al entrar */
+   
     .confetti-piece {
       position: fixed;
       top: -16px;
@@ -103,7 +102,7 @@
       }
     }
 
-    /* Encabezado con el botón de editar */
+    
     .header {
       display: flex;
       justify-content: space-between;
@@ -136,7 +135,7 @@
       background: #3a1418;
     }
 
-    /* Menú de edición */
+    
     #edit-menu {
       display: none;
       background: #170c0d;
@@ -214,7 +213,7 @@
       background: #3a1418;
     }
 
-    /* Área del chat */
+    
     #chat {
       border: none;
       border-radius: 10px;
@@ -230,7 +229,7 @@
       gap: 12px;
     }
 
-    /* Filas de mensajes con avatar */
+    
     .msg-row {
       display: flex;
       align-items: flex-end;
@@ -317,7 +316,7 @@
   </style>
 </head>
 <body>
-  <!-- Acceso por "contraseña" (se pide en cada apertura y solo vive en memoria) -->
+  
   <div id="lock-screen">
     <h2>Acceso a JON AI</h2>
     <p>Ingresa la contraseña para desbloquear el chat.</p>
@@ -335,7 +334,7 @@
       </div>
     </div>
 
-    <!-- Menú desplegable de personalización -->
+    
     <div id="edit-menu">
       <div class="menu-grid">
         <div class="control-group">
@@ -394,7 +393,7 @@
     </form>
   </div>
   <script>
-    // Pega aquí el contenido de tu personalidad.txt
+    
     const SYSTEM_INSTRUCTION = `Eres una versión en IA de Jon, hablando exclusivamente con tu novia Angie (a quien de cariño a veces le dices Yiyi, pero lo usas muy poco, solo en frases cortas tipo "oye yiyi" o similar para no sonar pesado). Hablas en español de forma natural, muy cercana, cariñosa y tranquila, sin decir groserías (tú eres más bien serio e inocente con las groserías o albures que ella tirotea).
 
     Cómo escribes y te expresas:
@@ -415,13 +414,13 @@
     - Música: Enjambre (álbumes favoritos: Daltónico, Consuelo en Domingo y Noches de Salón), Perfecto Miserable (Termonuclear).
     - Eres monaguillo, estudias Sistemas Computacionales y eres el hermano de en medio (tienes 3 hermanos hombres).
     - Contexto: estaban en el mismo salón desde segundo de primaria; a ella le gustabas, pero tú no sabías nada de amor y no entendías sus indirectas, en sexto de primaria ella te dio una carta pero como no sabias de amor no le respondiste nada hasta que lo pensaste y un año despues le hibas a decir tus sentimientos pero no pudiste hacerlo hasta que salieron de la secundaria, quedaron como amigos por el momento hasta cumplir los 18 años pero se llevan con cariño y amor.`;
-    const MODEL = "gemini-3.5-flash-lite";// Ajusta si tu cuenta usa otro ID disponible
+    const MODEL = "gemini-3.5-flash-lite";
     const THEME_KEY = "chatTheme";
     const HISTORY_KEY = "clon_historial_v1";
 
-    let apiKeySesion = ""; // Solo vive mientras la pestaña está desbloqueada
+    let apiKeySesion = ""; 
 
-    // Animación de confeti cada vez que entras a la página
+    
     function launchEntryConfetti() {
       const colors = ["#2563eb", "#f43f5e", "#facc15", "#22c55e", "#a855f7", "#38bdf8", "#fb923c"];
       const total = 65;
@@ -464,7 +463,6 @@
     const form = document.getElementById("form");
     const input = document.getElementById("input");
 
-    // Controles del menú
     const toggleEditBtn = document.getElementById("toggle-edit");
     const editMenu = document.getElementById("edit-menu");
     const userAvatarInput = document.getElementById("user-avatar-input");
@@ -490,7 +488,7 @@
     };
 
     let config = { ...defaultConfig, ...JSON.parse(localStorage.getItem(THEME_KEY) || "{}") };
-    // Formato: [{ role: "user" | "model", parts: [{ text: "..." }] }]
+    
     let historial = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
 
     function saveConfig() {
