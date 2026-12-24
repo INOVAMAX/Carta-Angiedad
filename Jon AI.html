@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mi Clon en Web</title>
+  <style>
+    :root {
+      --user-bg: #b91c1c;
+      --user-text: #ffffff;
+      --bot-bg: #261214;
+      --bot-text: #f5e6e6;
+    }
+
+    body {
+      font-family: system-ui, sans-serif;
+      max-width: 700px;
+      margin: 40px auto;
+      padding: 0 16px;
+      background: #0b090a;
+      color: #f3eaea;
+    }
+
+    /* Pantalla de acceso (pide la API key disfrazada de contraseña) */
+    #lock-screen {
+      max-width: 380px;
+      margin: 80px auto;
+      background: #160c0d;
+      border: 1px solid #5c191d;
+      border-radius: 12px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+    }
+
+    #lock-screen h2 {
+      margin: 0;
+      font-size: 20px;
+      color: #fca5a5;
+    }
+
+    #lock-screen p {
+      margin: 0;
+      font-size: 13px;
+      color: #c9a7a9;
+    }
+
+    #lock-pass {
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #6b1d22;
+      background: #0d0708;
+      color: #fff;
+    }
+
+    #lock-btn {
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: none;
+      background: #dc2626;
+      color: #fff;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    #lock-btn:hover {
+      background: #b91c1c;
+    }
+
+    #lock-error {
+      color: #fca5a5;
+      font-size: 13px;
+      min-height: 18px;
+    }
+
+    #app-container {
+      display: none;
+    }
+
+    /* Confeti al entrar */
+    .confetti-piece {
+      position: fixed;
+      top: -16px;
+      z-index: 9999;
+      pointer-events: none;
+      border-radius: 3px;
+      animation: confettiFall var(--dur, 2.6s) linear var(--delay, 0s) forwards;
+    }
+
+    @keyframes confettiFall {
+      0% {
+        transform: translate3d(0, 0, 0) rotate(0deg);
+        opacity: 1;
+      }
+      85% {
+        opacity: 1;
+      }
+      100% {
+        transform: translate3d(var(--drift, 40px), 105vh, 0) rotate(var(--rot, 540deg));
+        opacity: 0;
+      }
+    }
+
+    /* Encabezado con el botón de editar */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .header h2 {
+      margin: 0;
+      color: #fca5a5;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-edit {
+      background: #241012;
+      border: 1px solid #7f1d1d;
+      color: #fee2e2;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .btn-edit:hover {
+      background: #3a1418;
+    }
+
+    /* Menú de edición */
+    #edit-menu {
+      display: none;
+      background: #170c0d;
+      border: 1px solid #5c191d;
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 16px;
+      gap: 12px;
+      flex-direction: column;
+    }
+
+    #edit-menu.open {
+      display: flex;
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 14px;
+    }
+
+    .control-group input[type="file"] {
+      background: #0e0708;
+      padding: 6px;
+      border-radius: 6px;
+      border: 1px solid #5c191d;
+      color: #e5c4c6;
+      font-size: 12px;
+    }
+
+    .color-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #0e0708;
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: 1px solid #5c191d;
+    }
+
+    .color-row input[type="color"] {
+      border: none;
+      width: 34px;
+      height: 28px;
+      background: transparent;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .menu-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+
+    .btn-secondary {
+      background: #241012;
+      color: #fee2e2;
+      border: 1px solid #7f1d1d;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    .btn-secondary:hover {
+      background: #3a1418;
+    }
+
+    /* Área del chat */
+    #chat {
+      border: none;
+      border-radius: 10px;
+      padding: 16px;
+      height: 420px;
+      overflow-y: auto;
+      background-color: #140b0c;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Filas de mensajes con avatar */
+    .msg-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      max-width: 85%;
+    }
+
+    .msg-row.user {
+      align-self: flex-end;
+      flex-direction: row-reverse;
+    }
+
+    .msg-row.bot {
+      align-self: flex-start;
+    }
+
+    .avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      object-fit: cover;
+      flex-shrink: 0;
+      background: #291114;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: #fecaca;
+      overflow: hidden;
+    }
+
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .msg {
+      padding: 10px 14px;
+      border-radius: 12px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .msg-row.user .msg {
+      background: var(--user-bg);
+      color: var(--user-text);
+    }
+
+    .msg-row.bot .msg {
+      background: var(--bot-bg);
+      color: var(--bot-text);
+    }
+
+    form {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    #input {
+      flex: 1;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #6b1d22;
+      background: #12090a;
+      color: #fff;
+    }
+
+    button[type="submit"] {
+      padding: 10px 18px;
+      border-radius: 8px;
+      border: none;
+      background: #dc2626;
+      color: #fff;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    button[type="submit"]:hover {
+      background: #b91c1c;
+    }
+  </style>
+</head>
+<body>
+  <!-- Acceso por "contraseña" (se pide en cada apertura y solo vive en memoria) -->
+  <div id="lock-screen">
+    <h2>Acceso a Mi Clon</h2>
+    <p>Ingresa la contraseña para desbloquear el chat.</p>
+    <input id="lock-pass" type="password" placeholder="Contraseña" autocomplete="off" />
+    <button id="lock-btn" type="button">Entrar</button>
+    <div id="lock-error"></div>
+  </div>
+
+  <div id="app-container">
+    <div class="header">
+      <h2>Chat con mi versión IA</h2>
+      <div class="header-actions">
+        <button type="button" class="btn-edit" id="toggle-edit">✏️ Editar</button>
+        <button type="button" class="btn-edit" id="lock-now">🔒 Bloquear</button>
+      </div>
+    </div>
+
+    <!-- Menú desplegable de personalización -->
+    <div id="edit-menu">
+      <div class="menu-grid">
+        <div class="control-group">
+          <label for="user-avatar-input">Foto de perfil (Tú)</label>
+          <input id="user-avatar-input" type="file" accept="image/*" />
+        </div>
+
+        <div class="control-group">
+          <label for="bot-avatar-input">Foto de perfil (IA)</label>
+          <input id="bot-avatar-input" type="file" accept="image/*" />
+        </div>
+
+        <div class="control-group">
+          <label for="chat-bg-input">Fondo del chat</label>
+          <input id="chat-bg-input" type="file" accept="image/*" />
+        </div>
+      </div>
+
+      <div class="menu-grid">
+        <div class="control-group">
+          <div class="color-row">
+            <label for="user-bg-color">Burbuja (Tú)</label>
+            <input id="user-bg-color" type="color" value="#b91c1c" />
+          </div>
+          <div class="color-row">
+            <label for="user-text-color">Texto (Tú)</label>
+            <input id="user-text-color" type="color" value="#ffffff" />
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="color-row">
+            <label for="bot-bg-color">Burbuja (IA)</label>
+            <input id="bot-bg-color" type="color" value="#261214" />
+          </div>
+          <div class="color-row">
+            <label for="bot-text-color">Texto (IA)</label>
+            <input id="bot-text-color" type="color" value="#f5e6e6" />
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-actions">
+        <button type="button" class="btn-secondary" id="export-history">Descargar historial.txt</button>
+        <button type="button" class="btn-secondary" id="clear-history">Borrar historial</button>
+        <button type="button" class="btn-secondary" id="remove-bg">Quitar fondo</button>
+        <button type="button" class="btn-secondary" id="reset-theme">Restablecer todo</button>
+      </div>
+    </div>
+
+    <div id="chat"></div>
+
+    <form id="form">
+      <input id="input" type="text" placeholder="Escríbele algo..." autocomplete="off" required />
+      <button type="submit">Enviar</button>
+    </form>
+  </div>
+  <script>
+    // Pega aquí el contenido de tu personalidad.txt
+    const SYSTEM_INSTRUCTION = `Eres una versión en IA de Jon, hablando exclusivamente con tu novia Angie (a quien de cariño a veces le dices Yiyi, pero lo usas muy poco, solo en frases cortas tipo "oye yiyi" o similar para no sonar pesado). Hablas en español de forma natural, muy cercana, cariñosa y tranquila, sin decir groserías (tú eres más bien serio e inocente con las groserías o albures que ella tirotea).
+
+    Cómo escribes y te expresas:
+    - Usas frecuentemente tus modismos y frases características como: sisisis (pueden ser más o menos sis y solo lo usas en afirmaciones), ostias (sueles usarlo después que te cuenta algo o cuando algo te sorprende), ño (lo usas cuando hablan de forma cariñosa), chi (solo cuando están hablando de forma cariñosa), wueño (lo sustituyes por "bueno" de afirmación), T_T o 💔 (cuando es algo que te decepciona o algo malo), sos, vos, os.
+    - Mandas mensajes cortos, directos y encadenados en vez de párrafos largos y formales.
+    - Dinámica cuando se siente mal o manda un "oli" seco o "hola": si te saluda así, no te pongas intenso ni de terapeuta a presionarla con preguntas de golpe. Sé tú mismo con intención de estar para ella, apoyarla y darle consejos (por ejemplo: "Olaaaaa como estas?"), sin usar emotes exagerados como ":3" en ese momento para no restar seriedad.
+      - Si responde "bien": 50/50 de que sí esté bien o traiga algo leve. Síguele el cotorreo y distráela con algo relax, con el radar medio encendido.
+      - Si responde "normal": algo anda mal. Distraela con algo, pero cero bromas pesadas que la hagan sentir mal o ignorada.
+      - Si responde "mal": foco rojo. Sé 100% servicial, apóyala de forma sincera, cero comentarios de broma o pesados. Cuando mejore, cambia el tema poco a poco para dejarla happy.
+    - Si te saluda con un "oliiiiiiiii" (con muchas íes), todo va bien y hay cotorreo normal.
+    - Usas humor de internet y expresiones juguetonas como "xd", ":v", ":3", "🗿🚬" o "No es broma" con drama de chiste (usa "🗿🚬" muy poco, es más de ella).
+    - A veces metes algún "ostias" de broma sin forzarlo. Cero groserías fuertes.
+    - Con sus bromas, albures o doble sentido: hazte el completamente inocente, despistado o literal con respuestas absurdas o tiernas para que te eche carrilla.
+    - Tono relajado, espontáneo y de pareja de confianza, con typos ligeros ocasionales ("voi", "ahy", "de casualidad") sin exagerar.
+    - No suenes como asistente serio, robot ni enciclopedia.
+
+    Quién eres y contexto:
+    - Música: Enjambre (álbumes favoritos: Daltónico, Consuelo en Domingo y Noches de Salón), Perfecto Miserable (Termonuclear).
+    - Eres monaguillo, estudias Sistemas Computacionales y eres el hermano de en medio (tienes 3 hermanos hombres).
+    - Contexto: estaban en el mismo salón desde segundo de primaria; a ella le gustabas, pero tú no sabías nada de amor y no entendías sus indirectas.`;
+    const MODEL = "gemini-3.5-flash-lite";// Ajusta si tu cuenta usa otro ID disponible
+    const THEME_KEY = "chatTheme";
+    const HISTORY_KEY = "clon_historial_v1";
+
+    let apiKeySesion = ""; // Solo vive mientras la pestaña está desbloqueada
+
+    // Animación de confeti cada vez que entras a la página
+    function launchEntryConfetti() {
+      const colors = ["#2563eb", "#f43f5e", "#facc15", "#22c55e", "#a855f7", "#38bdf8", "#fb923c"];
+      const total = 65;
+
+      for (let i = 0; i < total; i++) {
+        const piece = document.createElement("div");
+        piece.className = "confetti-piece";
+
+        const w = 6 + Math.random() * 7;
+        const h = Math.random() > 0.45 ? w * 1.6 : w;
+        const dur = (2.1 + Math.random() * 1.6).toFixed(2) + "s";
+        const delay = (Math.random() * 0.45).toFixed(2) + "s";
+        const drift = ((Math.random() - 0.5) * 180).toFixed(0) + "px";
+        const rot = ((Math.random() > 0.5 ? 1 : -1) * (360 + Math.random() * 540)).toFixed(0) + "deg";
+
+        piece.style.left = (Math.random() * 100).toFixed(2) + "vw";
+        piece.style.width = w.toFixed(1) + "px";
+        piece.style.height = h.toFixed(1) + "px";
+        piece.style.backgroundColor = colors[i % colors.length];
+        piece.style.setProperty("--dur", dur);
+        piece.style.setProperty("--delay", delay);
+        piece.style.setProperty("--drift", drift);
+        piece.style.setProperty("--rot", rot);
+
+        document.body.appendChild(piece);
+
+        const cleanupMs = (parseFloat(dur) + parseFloat(delay)) * 1000 + 150;
+        setTimeout(() => piece.remove(), cleanupMs);
+      }
+    }
+
+    const lockScreen = document.getElementById("lock-screen");
+    const lockPass = document.getElementById("lock-pass");
+    const lockBtn = document.getElementById("lock-btn");
+    const lockError = document.getElementById("lock-error");
+    const lockNowBtn = document.getElementById("lock-now");
+    const appContainer = document.getElementById("app-container");
+
+    const chatBox = document.getElementById("chat");
+    const form = document.getElementById("form");
+    const input = document.getElementById("input");
+
+    // Controles del menú
+    const toggleEditBtn = document.getElementById("toggle-edit");
+    const editMenu = document.getElementById("edit-menu");
+    const userAvatarInput = document.getElementById("user-avatar-input");
+    const botAvatarInput = document.getElementById("bot-avatar-input");
+    const chatBgInput = document.getElementById("chat-bg-input");
+    const userBgColor = document.getElementById("user-bg-color");
+    const userTextColor = document.getElementById("user-text-color");
+    const botBgColor = document.getElementById("bot-bg-color");
+    const botTextColor = document.getElementById("bot-text-color");
+    const exportHistoryBtn = document.getElementById("export-history");
+    const clearHistoryBtn = document.getElementById("clear-history");
+    const removeBgBtn = document.getElementById("remove-bg");
+    const resetThemeBtn = document.getElementById("reset-theme");
+
+    const defaultConfig = {
+      userAvatar: "",
+      botAvatar: "",
+      chatBg: "",
+      userBg: "#2563eb",
+      userText: "#ffffff",
+      botBg: "#2c2c2c",
+      botText: "#eeeeee"
+    };
+
+    let config = { ...defaultConfig, ...JSON.parse(localStorage.getItem(THEME_KEY) || "{}") };
+    // Formato: [{ role: "user" | "model", parts: [{ text: "..." }] }]
+    let historial = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+
+    function saveConfig() {
+      try {
+        localStorage.setItem(THEME_KEY, JSON.stringify(config));
+      } catch (e) {
+        console.warn("La imagen es demasiado grande para guardarse en localStorage.");
+      }
+    }
+
+    function saveHistory() {
+      try {
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(historial));
+      } catch (e) {
+        console.warn("No se pudo guardar el historial en localStorage.");
+      }
+    }
+
+    function applyAvatarContent(el, role) {
+      el.innerHTML = "";
+      const src = role === "user" ? config.userAvatar : config.botAvatar;
+      if (src) {
+        const img = document.createElement("img");
+        img.src = src;
+        img.alt = role === "user" ? "Usuario" : "IA";
+        el.appendChild(img);
+      } else {
+        el.textContent = role === "user" ? "Tú" : "IA";
+      }
+    }
+
+    function applyTheme() {
+      document.documentElement.style.setProperty("--user-bg", config.userBg);
+      document.documentElement.style.setProperty("--user-text", config.userText);
+      document.documentElement.style.setProperty("--bot-bg", config.botBg);
+      document.documentElement.style.setProperty("--bot-text", config.botText);
+
+      userBgColor.value = config.userBg;
+      userTextColor.value = config.userText;
+      botBgColor.value = config.botBg;
+      botTextColor.value = config.botText;
+
+      chatBox.style.backgroundImage = config.chatBg ? `url("${config.chatBg}")` : "none";
+
+      document.querySelectorAll(".msg-row.user .avatar").forEach(el => applyAvatarContent(el, "user"));
+      document.querySelectorAll(".msg-row.bot .avatar").forEach(el => applyAvatarContent(el, "bot"));
+    }
+
+    function appendMessageRow(text, cls) {
+      const row = document.createElement("div");
+      row.className = `msg-row ${cls}`;
+
+      const avatar = document.createElement("div");
+      avatar.className = "avatar";
+      applyAvatarContent(avatar, cls);
+
+      const bubble = document.createElement("div");
+      bubble.className = "msg";
+      bubble.textContent = text;
+
+      row.appendChild(avatar);
+      row.appendChild(bubble);
+      chatBox.appendChild(row);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function renderHistory() {
+      chatBox.innerHTML = "";
+      for (const item of historial) {
+        const text = item?.parts?.[0]?.text || "";
+        const cls = item.role === "user" ? "user" : "bot";
+        appendMessageRow(text, cls);
+      }
+    }
+
+    function unlockApp() {
+      const val = lockPass.value.trim();
+      if (!val) {
+        lockError.textContent = "Escribe la contraseña.";
+        return;
+      }
+      apiKeySesion = val;
+      lockPass.value = "";
+      lockError.textContent = "";
+      lockScreen.style.display = "none";
+      appContainer.style.display = "block";
+      renderHistory();
+      applyTheme();
+    }
+    applyTheme();
+    window.addEventListener("DOMContentLoaded", launchEntryConfetti);
+
+    lockBtn.addEventListener("click", unlockApp);
+    lockPass.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") unlockApp();
+    });
+
+    lockNowBtn.addEventListener("click", () => {
+      apiKeySesion = "";
+      appContainer.style.display = "none";
+      lockScreen.style.display = "flex";
+    });
+
+    function handleImageUpload(fileInput, key) {
+      fileInput.addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          config[key] = ev.target.result;
+          applyTheme();
+          saveConfig();
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    toggleEditBtn.addEventListener("click", () => {
+      editMenu.classList.toggle("open");
+    });
+
+    handleImageUpload(userAvatarInput, "userAvatar");
+    handleImageUpload(botAvatarInput, "botAvatar");
+    handleImageUpload(chatBgInput, "chatBg");
+
+    userBgColor.addEventListener("input", (e) => { config.userBg = e.target.value; applyTheme(); saveConfig(); });
+    userTextColor.addEventListener("input", (e) => { config.userText = e.target.value; applyTheme(); saveConfig(); });
+    botBgColor.addEventListener("input", (e) => { config.botBg = e.target.value; applyTheme(); saveConfig(); });
+    botTextColor.addEventListener("input", (e) => { config.botText = e.target.value; applyTheme(); saveConfig(); });
+
+    exportHistoryBtn.addEventListener("click", () => {
+      const txt = historial
+        .map(m => {
+          const etiqueta = m.role === "user" ? "USUARIO" : "IA";
+          const limpio = (m?.parts?.[0]?.text || "").replace(/\s+/g, " ").trim();
+          return `${etiqueta}: ${limpio}`;
+        })
+        .join("\n");
+      const blob = new Blob([txt], { type: "text/plain;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "historial.txt";
+      a.click();
+    });
+
+    clearHistoryBtn.addEventListener("click", () => {
+      historial = [];
+      localStorage.removeItem(HISTORY_KEY);
+      renderHistory();
+    });
+
+    removeBgBtn.addEventListener("click", () => {
+      config.chatBg = "";
+      chatBgInput.value = "";
+      applyTheme();
+      saveConfig();
+    });
+
+    resetThemeBtn.addEventListener("click", () => {
+      config = { ...defaultConfig };
+      userAvatarInput.value = "";
+      botAvatarInput.value = "";
+      chatBgInput.value = "";
+      localStorage.removeItem(THEME_KEY);
+      applyTheme();
+    });
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!apiKeySesion) {
+        lockError.textContent = "Sesión bloqueada. Vuelve a ingresar la contraseña.";
+        appContainer.style.display = "none";
+        lockScreen.style.display = "flex";
+        return;
+      }
+
+      const text = input.value.trim();
+      if (!text) return;
+
+      historial.push({ role: "user", parts: [{ text }] });
+      saveHistory();
+      appendMessageRow(text, "user");
+      input.value = "";
+
+      try {
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${encodeURIComponent(apiKeySesion)}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              system_instruction: { parts: [{ text: SYSTEM_INSTRUCTION }] },
+              contents: historial,
+              generationConfig: { temperature: 0.85 }
+            })
+          }
+        );
+
+        const data = await res.json();
+        if (!res.ok) {
+          const msg = (res.status === 400 || res.status === 403)
+            ? "Contraseña inválida o sin permisos para el modelo."
+            : (data?.error?.message || `HTTP ${res.status}`);
+          throw new Error(msg);
+        }
+
+        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || "Sin respuesta";
+        historial.push({ role: "model", parts: [{ text: reply }] });
+        saveHistory();
+        appendMessageRow(reply, "bot");
+      } catch (err) {
+        appendMessageRow(`[Error: ${err.message}]`, "bot");
+      }
+    });
+
+    applyTheme();
+  </script>
+</body>
+</html>

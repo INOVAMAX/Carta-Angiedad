@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Libro de Navidad</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+    <style>
+
+        :root {
+            --mc-bg: #12151f;
+            --mc-book-bg: #f4e6c1;
+            --mc-book-border: #3c2a1a;
+            --mc-book-shadow: #c9b27e;
+            --mc-btn-bg: #7e7e7e;
+            --mc-btn-light: #b8b8b8;
+            --mc-btn-dark: #494949;
+            --mc-text-dark: #2b1d12;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--mc-bg);
+            color: #fff;
+            font-family: 'VT323', monospace;
+            overflow: hidden;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            user-select: none;
+        }
+
+        .font-pixel {
+            font-family: 'Press Start 2P', monospace;
+        }
+
+        .font-book {
+            font-family: 'VT323', monospace;
+        }
+
+
+        #snowCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            image-rendering: pixelated;
+        }
+
+
+        #explosionCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+            image-rendering: pixelated;
+            display: none;
+        }
+
+
+        #flashOverlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #ffffff;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 99;
+        }
+
+        .flash-active {
+            animation: mcFlash 1.2s ease-out forwards;
+        }
+
+        @keyframes mcFlash {
+            0% { opacity: 1; }
+            20% { opacity: 0.9; }
+            100% { opacity: 0; }
+        }
+
+
+        .screen-shake {
+            animation: mcShake 0.6s steps(2, end) forwards;
+        }
+
+        @keyframes mcShake {
+            0% { transform: translate(0, 0); }
+            10% { transform: translate(-18px, 14px); }
+            20% { transform: translate(16px, -16px); }
+            30% { transform: translate(-14px, -10px); }
+            40% { transform: translate(12px, 14px); }
+            50% { transform: translate(-10px, 8px); }
+            60% { transform: translate(8px, -8px); }
+            70% { transform: translate(-6px, 4px); }
+            80% { transform: translate(4px, -4px); }
+            100% { transform: translate(0, 0); }
+        }
+
+
+        .mc-panel {
+            background-color: #c6c6c6;
+            border: 4px solid #000000;
+            box-shadow:
+                inset -4px -4px 0px #555555,
+                inset 4px 4px 0px #ffffff,
+                0 12px 30px rgba(0, 0, 0, 0.7);
+            color: #3f3f3f;
+            position: relative;
+            z-index: 10;
+        }
+
+
+        .mc-btn {
+            background-color: var(--mc-btn-bg);
+            color: #ffffff;
+            text-shadow: 2px 2px 0px #3f3f3f;
+            border: 3px solid #000000;
+            box-shadow:
+                inset -3px -3px 0px var(--mc-btn-dark),
+                inset 3px 3px 0px var(--mc-btn-light);
+            cursor: pointer;
+            transition: transform 0.05s ease, filter 0.1s ease;
+            font-family: 'Press Start 2P', monospace;
+        }
+
+        .mc-btn:hover {
+            background-color: #6b88e0;
+            box-shadow:
+                inset -3px -3px 0px #3b4f91,
+                inset 3px 3px 0px #9cb2f5;
+            color: #ffffa0;
+        }
+
+        .mc-btn:active {
+            transform: translateY(2px);
+            box-shadow:
+                inset 3px 3px 0px #3b4f91,
+                inset -3px -3px 0px #9cb2f5;
+        }
+
+
+        .mc-book {
+            background-color: var(--mc-book-bg);
+            background-image:
+                radial-gradient(rgba(160, 128, 72, 0.12) 2px, transparent 0),
+                radial-gradient(rgba(120, 90, 45, 0.08) 1px, transparent 0);
+            background-size: 16px 16px;
+            background-position: 0 0, 8px 8px;
+            border: 6px solid var(--mc-book-border);
+            box-shadow:
+                inset 0 0 0 4px #8b6d43,
+                inset 0 -10px 0 0 rgba(168, 138, 86, 0.35),
+                inset 10px 0 25px rgba(139, 109, 67, 0.2),
+                inset -10px 0 25px rgba(139, 109, 67, 0.2),
+                0 16px 40px rgba(0, 0, 0, 0.8);
+            color: var(--mc-text-dark);
+            position: relative;
+            z-index: 10;
+            image-rendering: pixelated;
+        }
+
+
+        .mc-book::before,
+        .mc-book::after {
+            content: '';
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            background-color: #d4af37;
+            border: 2px solid #3c2a1a;
+            z-index: 12;
+        }
+        .mc-book::before { top: -6px; left: -6px; }
+        .mc-book::after { top: -6px; right: -6px; }
+
+
+        .book-arrow {
+            cursor: pointer;
+            transition: transform 0.1s ease, filter 0.1s ease;
+            background: transparent;
+            border: none;
+            padding: 6px;
+        }
+
+        .book-arrow:hover:not(:disabled) {
+            transform: scale(1.15);
+            filter: brightness(1.15);
+        }
+
+        .book-arrow:active:not(:disabled) {
+            transform: scale(0.95);
+        }
+
+        .book-arrow:disabled {
+            opacity: 0.25;
+            cursor: not-allowed;
+        }
+
+
+        @keyframes spinDisc {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .disc-spinning {
+            animation: spinDisc 3s linear infinite;
+        }
+
+        .disc-paused {
+            animation: spinDisc 3s linear infinite;
+            animation-play-state: paused;
+        }
+
+
+        .page-fade {
+            animation: fadeInPage 0.25s steps(4);
+        }
+
+        @keyframes fadeInPage {
+            0% { opacity: 0; transform: translateY(4px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+
+        .hidden-screen {
+            display: none !important;
+        }
+    </style>
+</head>
+<body class="p-4 sm:p-6">
+
+
+    <canvas id="snowCanvas"></canvas>
+
+
+    <div id="flashOverlay"></div>
+    <canvas id="explosionCanvas"></canvas>
+
+
+    <div id="musicControlWrapper" class="fixed top-4 right-4 z-50 hidden-screen flex flex-col items-end gap-2">
+        <button id="discBtn" aria-label="Pausar o reanudar música" class="group flex items-center gap-2 sm:gap-3 bg-[#1e1e1e]/90 hover:bg-[#2a2a2a] border-4 border-black px-3 py-2 shadow-[inset_-2px_-2px_0_#000,inset_2px_2px_0_#555,0_6px_12px_rgba(0,0,0,0.6)] cursor-pointer transition-transform active:translate-y-1">
+            <div class="flex flex-col text-right leading-tight">
+                <span id="discTitle" class="font-pixel text-[9px] sm:text-[10px] text-[#55ff55]">Disco: Navidadxd</span>
+                <span id="discStatus" class="font-book text-base sm:text-lg text-gray-200 tracking-wide">Sonando ♪</span>
+            </div>
+
+            <svg id="discSvg" class="w-10 h-10 sm:w-12 sm:h-12 disc-spinning" viewBox="0 0 16 16" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">
+                <path fill="#111111" d="M5 1h6v1h2v1h1v2h1v6h-1v2h-1v1h-2v1H5v-1H3v-1H2v-2H1V5h1V3h1V2h2V1z"/>
+                <path fill="#2d2d2d" d="M5 2h6v1h2v2h1v6h-1v2h-2v1H5v-1H3v-2H2V5h1V3h2V2z"/>
+                <path fill="#4a4a4a" d="M5 3h2v1H5v1H4v2H3V5h1V4h1V3zm6 10H9v-1h2v-1h1V9h1v2h-1v1h-1v1z"/>
+                <path fill="#55ff55" d="M6 6h4v4H6V6z"/>
+                <path fill="#2ebd2e" d="M6 9h4v1H6V9zm3-3h1v3H9V6z"/>
+                <rect x="7" y="7" width="2" height="2" fill="#12151f"/>
+            </svg>
+        </button>
+    </div>
+
+
+    <main id="introScreen" class="w-full max-w-lg mx-auto">
+        <div class="mc-panel p-6 sm:p-8 flex flex-col items-center text-center gap-6">
+            <div class="flex items-center justify-center gap-3">
+                <svg class="w-12 h-12 sm:w-14 sm:h-14" viewBox="0 0 16 16" shape-rendering="crispEdges">
+                    <path fill="#2b1d12" d="M3 2h9v12H3V2z"/>
+                    <path fill="#7a4b2a" d="M4 3h7v10H4V3z"/>
+                    <path fill="#f4e6c1" d="M5 4h5v8H5V4z"/>
+                    <path fill="#a38756" d="M6 6h3v1H6V6zm0 2h3v1H6V8zm0 2h2v1H6v-1z"/>
+                    <path fill="#ffffff" d="M11 2h2v2h-1v2h-1v2h-1v1H9V7h1V5h1V2z"/>
+                    <path fill="#333333" d="M8 9h1v1H8V9z"/>
+                </svg>
+            </div>
+
+            <h1 class="font-book text-3xl sm:text-4xl text-[#222222] leading-snug tracking-wide">
+                Te escribi un poquito de texto xd, os deseo una feliz navidad
+            </h1>
+
+            <button id="readBtn" class="mc-btn px-10 py-4 text-sm sm:text-base tracking-wider mt-2">
+                leer
+            </button>
+        </div>
+    </main>
+
+
+    <section id="bookScreen" class="w-full max-w-xl mx-auto hidden-screen">
+        <div class="mc-book p-6 sm:p-10 flex flex-col justify-between min-h-[460px] sm:min-h-[520px]">
+
+            <div class="flex items-center justify-between border-b-2 border-[#a88a56]/40 pb-3 mb-4">
+                <span class="font-book text-xl sm:text-2xl text-[#6e522d]">🎄 Especial de Navidad</span>
+                <span id="pageIndicator" class="font-book text-xl sm:text-2xl text-[#5c4322]">Página 1 de 4</span>
+            </div>
+
+            <div id="pageContent" class="flex-1 flex flex-col justify-start text-[#2b1d12] font-book text-2xl sm:text-3xl leading-relaxed space-y-4 page-fade">
+
+            </div>
+
+            <div class="flex items-center justify-between pt-6 mt-4 border-t-2 border-[#a88a56]/40">
+                <button id="prevBtn" class="book-arrow" aria-label="Página anterior">
+                    <svg class="w-10 h-7 sm:w-12 sm:h-8" viewBox="0 0 18 10" shape-rendering="crispEdges">
+                        <path fill="#3c2a1a" d="M6 0h2v2h10v6H8v2H6V8H4V6H2V4h2V2h2V0z"/>
+                        <path fill="#b84233" d="M7 2v1h9v4H7v1H5V6H3V4h2V2h2z"/>
+                        <path fill="#e36d5d" d="M7 3h9v1H7V3z"/>
+                    </svg>
+                </button>
+
+                <svg class="w-7 h-7 sm:w-8 sm:h-8 opacity-85" viewBox="0 0 16 16" shape-rendering="crispEdges">
+                    <rect x="7" y="1" width="2" height="2" fill="#ffd700"/>
+                    <path fill="#1e7a2b" d="M6 3h4v2h2v2h1v2h-2v2h2v2H3v-2h2V9H3V7h1V5h2V3z"/>
+                    <rect x="6" y="13" width="4" height="3" fill="#5c3a21"/>
+                    <rect x="5" y="6" width="1" height="1" fill="#ff3333"/>
+                    <rect x="10" y="8" width="1" height="1" fill="#33ccff"/>
+                    <rect x="6" y="10" width="1" height="1" fill="#ffd700"/>
+                </svg>
+
+                <button id="nextBtn" class="book-arrow" aria-label="Página siguiente">
+                    <svg class="w-10 h-7 sm:w-12 sm:h-8" viewBox="0 0 18 10" shape-rendering="crispEdges">
+                        <path fill="#3c2a1a" d="M10 0h2v2h2v2h2v2h-2v2h-2v2h-2V8H0V2h10V0z"/>
+                        <path fill="#b84233" d="M11 2h2v2h2v2h-2v2h-2V7H2V3h9V2z"/>
+                        <path fill="#e36d5d" d="M2 3h9v1H2V3z"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <script>
+
+        const canvas = document.getElementById('snowCanvas');
+        const ctx = canvas.getContext('2d');
+        let snowflakes = [];
+        let stars = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            initParticles();
+        }
+
+        function initParticles() {
+            stars = [];
+            snowflakes = [];
+            const starCount = Math.floor((canvas.width * canvas.height) / 14000);
+            const snowCount = Math.floor((canvas.width * canvas.height) / 9000);
+
+            for (let i = 0; i < starCount; i++) {
+                stars.push({
+                    x: Math.floor(Math.random() * canvas.width),
+                    y: Math.floor(Math.random() * canvas.height),
+                    size: Math.random() > 0.7 ? 3 : 2,
+                    alpha: Math.random()
+                });
+            }
+
+            for (let i = 0; i < snowCount; i++) {
+                snowflakes.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    size: Math.random() > 0.6 ? 4 : 2,
+                    speedY: 0.6 + Math.random() * 1.4,
+                    speedX: (Math.random() - 0.5) * 0.6
+                });
+            }
+        }
+
+        function animateSnow() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            stars.forEach(s => {
+                s.alpha += (Math.random() - 0.5) * 0.05;
+                if (s.alpha < 0.2) s.alpha = 0.2;
+                if (s.alpha > 1) s.alpha = 1;
+                ctx.fillStyle = `rgba(255, 255, 220, ${s.alpha})`;
+                ctx.fillRect(s.x, s.y, s.size, s.size);
+            });
+
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+            snowflakes.forEach(f => {
+                f.y += f.speedY;
+                f.x += f.speedX;
+                if (f.y > canvas.height) {
+                    f.y = -f.size;
+                    f.x = Math.random() * canvas.width;
+                }
+                if (f.x > canvas.width) f.x = 0;
+                if (f.x < 0) f.x = canvas.width;
+
+                ctx.fillRect(Math.floor(f.x), Math.floor(f.y), f.size, f.size);
+            });
+
+            requestAnimationFrame(animateSnow);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+        animateSnow();
+
+
+        let audioCtx = null;
+        let noiseBuffer = null;
+        let isPlaying = false;
+        let stepTimer = null;
+        let stepIndex = 0;
+
+        const BPM = 136;
+        const STEP_MS = (60 / BPM / 4) * 1000;
+
+        const N = {
+            C3: 130.81, D3: 146.83, E3: 164.81, F3: 174.61, G3: 196.00, A3: 220.00, B3: 246.94,
+            C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, B4: 493.88,
+            C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00, C6: 1046.50,
+            R: 0
+        };
+
+        const leadPattern = [
+            N.E5, 0, N.E5, 0, N.E5, 0, N.R, 0, N.E5, 0, N.E5, 0, N.E5, 0, N.G5, N.A5,
+            N.C6, 0, N.G5, N.E5, N.D5, 0, N.C5, 0, N.F5, 0, N.F5, 0, N.F5, N.G5, N.A5, 0,
+            N.G5, 0, N.E5, N.C5, N.D5, 0, N.E5, 0, N.G5, 0, N.A5, N.G5, N.F5, 0, N.D5, 0,
+            N.E5, 0, N.G5, 0, N.A5, N.G5, N.E5, N.D5, N.C6, 0, N.G5, 0, N.C5, 0, N.R, 0
+        ];
+
+        const arpPattern = [
+            N.C4, N.E4, N.G4, N.C5, N.C4, N.E4, N.G4, N.C5, N.C4, N.E4, N.G4, N.C5, N.C4, N.E4, N.G4, N.C5,
+            N.C4, N.E4, N.G4, N.C5, N.F4, N.A4, N.C5, N.F5, N.F4, N.A4, N.C5, N.F5, N.G4, N.B4, N.D5, N.G5,
+            N.F4, N.A4, N.C5, N.F5, N.C4, N.E4, N.G4, N.C5, N.G4, N.B4, N.D5, N.G5, N.G4, N.B4, N.D5, N.G5,
+            N.G4, N.B4, N.D5, N.G5, N.G4, N.B4, N.D5, N.G5, N.C4, N.E4, N.G4, N.C5, N.C4, N.E4, N.C4, 0
+        ];
+
+        const bassPattern = [
+            N.C3, 0, N.C4, 0, N.C3, 0, N.C4, 0, N.C3, 0, N.C4, 0, N.C3, 0, N.G3, 0,
+            N.C3, 0, N.C4, 0, N.G3, 0, N.C4, 0, N.F3, 0, N.F4, 0, N.F3, 0, N.C4, 0,
+            N.F3, 0, N.F4, 0, N.C3, 0, N.C4, 0, N.G3, 0, N.G4, 0, N.G3, 0, N.D4, 0,
+            N.G3, 0, N.G4, 0, N.G3, 0, N.D4, 0, N.C3, 0, N.C4, 0, N.C3, 0, N.C3, 0
+        ];
+
+        function createNoiseBuffer(ctx) {
+            const bufferSize = ctx.sampleRate * 1.5;
+            const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) {
+                data[i] = Math.random() * 2 - 1;
+            }
+            return buffer;
+        }
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                noiseBuffer = createNoiseBuffer(audioCtx);
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playTone(freq, durationSec, type, volume, detune = 0, now = audioCtx.currentTime) {
+            if (!audioCtx || freq === 0) return;
+
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, now);
+            if (detune) osc.detune.setValueAtTime(detune, now);
+
+            gain.gain.setValueAtTime(0.0008, now);
+            gain.gain.exponentialRampToValueAtTime(Math.max(0.001, volume), now + 0.012);
+            gain.gain.exponentialRampToValueAtTime(0.0008, now + durationSec);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            osc.start(now);
+            osc.stop(now + durationSec + 0.02);
+        }
+
+        function playKick(now) {
+            if (!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(145, now);
+            osc.frequency.exponentialRampToValueAtTime(38, now + 0.09);
+
+            gain.gain.setValueAtTime(0.24, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.12);
+        }
+
+        function playSnare(now) {
+            if (!audioCtx || !noiseBuffer) return;
+            const noise = audioCtx.createBufferSource();
+            noise.buffer = noiseBuffer;
+
+            const filter = audioCtx.createBiquadFilter();
+            filter.type = 'highpass';
+            filter.frequency.setValueAtTime(1200, now);
+
+            const gain = audioCtx.createGain();
+            gain.gain.setValueAtTime(0.11, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+
+            noise.connect(filter);
+            filter.connect(gain);
+            gain.connect(audioCtx.destination);
+            noise.start(now);
+            noise.stop(now + 0.1);
+        }
+
+        function playHiHat(now, open = false) {
+            if (!audioCtx || !noiseBuffer) return;
+            const noise = audioCtx.createBufferSource();
+            noise.buffer = noiseBuffer;
+
+            const filter = audioCtx.createBiquadFilter();
+            filter.type = 'highpass';
+            filter.frequency.setValueAtTime(6500, now);
+
+            const decay = open ? 0.075 : 0.032;
+            const gain = audioCtx.createGain();
+            gain.gain.setValueAtTime(open ? 0.055 : 0.035, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + decay);
+
+            noise.connect(filter);
+            filter.connect(gain);
+            gain.connect(audioCtx.destination);
+            noise.start(now);
+            noise.stop(now + decay + 0.01);
+        }
+
+        function playExplosionSound() {
+            initAudio();
+            const now = audioCtx.currentTime;
+
+            // Ruido grave de explosión estilo Minecraft TNT
+            const noise = audioCtx.createBufferSource();
+            noise.buffer = noiseBuffer;
+
+            const filter = audioCtx.createBiquadFilter();
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(1400, now);
+            filter.frequency.exponentialRampToValueAtTime(100, now + 1.2);
+
+            const gain = audioCtx.createGain();
+            gain.gain.setValueAtTime(0.85, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 1.3);
+
+            noise.connect(filter);
+            filter.connect(gain);
+            gain.connect(audioCtx.destination);
+            noise.start(now);
+            noise.stop(now + 1.35);
+
+            // Golpe sub-grave
+            const sub = audioCtx.createOscillator();
+            const subGain = audioCtx.createGain();
+            sub.type = 'triangle';
+            sub.frequency.setValueAtTime(120, now);
+            sub.frequency.exponentialRampToValueAtTime(24, now + 0.6);
+            subGain.gain.setValueAtTime(0.7, now);
+            subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
+
+            sub.connect(subGain);
+            subGain.connect(audioCtx.destination);
+            sub.start(now);
+            sub.stop(now + 0.7);
+        }
+
+        function playStep() {
+            if (!isPlaying || !audioCtx) return;
+
+            const now = audioCtx.currentTime;
+            const stepDur = STEP_MS / 1000;
+            const i = stepIndex % leadPattern.length;
+            const beatStep = i % 16;
+
+            const leadFreq = leadPattern[i];
+            if (leadFreq > 0) {
+                playTone(leadFreq, stepDur * 1.8, 'square', 0.085, 0, now);
+                playTone(leadFreq * 2, stepDur * 1.2, 'triangle', 0.045, 4, now);
+            }
+
+            const arpFreq = arpPattern[i];
+            if (arpFreq > 0) {
+                playTone(arpFreq, stepDur * 0.9, 'triangle', 0.04, 0, now);
+            }
+
+            const bassFreq = bassPattern[i];
+            if (bassFreq > 0) {
+                playTone(bassFreq, stepDur * 1.6, 'square', 0.07, 0, now);
+            }
+
+            if (beatStep % 4 === 0) playKick(now);
+            if (beatStep === 4 || beatStep === 12) playSnare(now);
+            if (beatStep % 2 === 0) {
+                playHiHat(now, beatStep === 14);
+            }
+
+            stepIndex = (stepIndex + 1) % leadPattern.length;
+            stepTimer = setTimeout(playStep, STEP_MS);
+        }
+
+        function startMusic() {
+            initAudio();
+            if (isPlaying) return;
+            isPlaying = true;
+            updateDiscUI();
+            playStep();
+        }
+
+        function pauseMusic() {
+            isPlaying = false;
+            if (stepTimer) {
+                clearTimeout(stepTimer);
+                stepTimer = null;
+            }
+            updateDiscUI();
+        }
+
+        function toggleMusic() {
+            if (isPlaying) {
+                pauseMusic();
+            } else {
+                startMusic();
+            }
+        }
+
+        const discSvg = document.getElementById('discSvg');
+        const discStatus = document.getElementById('discStatus');
+        const discTitle = document.getElementById('discTitle');
+
+        function updateDiscUI() {
+            if (isPlaying) {
+                discSvg.classList.remove('disc-paused');
+                discSvg.classList.add('disc-spinning');
+                discStatus.textContent = 'Sonando ♪';
+                discTitle.textContent = `Disco: Cat (${BPM} BPM)`;
+                discTitle.className = 'font-pixel text-[9px] sm:text-[10px] text-[#55ff55]';
+            } else {
+                discSvg.classList.remove('disc-spinning');
+                discSvg.classList.add('disc-paused');
+                discStatus.textContent = 'Pausado ❚❚';
+                discTitle.textContent = 'Disco: Cat';
+                discTitle.className = 'font-pixel text-[9px] sm:text-[10px] text-[#aaaaaa]';
+            }
+        }
+
+
+        let explosionTimer = null;
+        let hasExploded = false;
+
+        function triggerMinecraftExplosion() {
+            if (hasExploded) return;
+            hasExploded = true;
+
+
+            pauseMusic();
+            playExplosionSound();
+
+
+            const flash = document.getElementById('flashOverlay');
+            flash.classList.add('flash-active');
+            document.body.classList.add('screen-shake');
+
+
+            const expCanvas = document.getElementById('explosionCanvas');
+            expCanvas.style.display = 'block';
+            expCanvas.width = window.innerWidth;
+            expCanvas.height = window.innerHeight;
+            const eCtx = expCanvas.getContext('2d');
+
+            const cx = expCanvas.width / 2;
+            const cy = expCanvas.height / 2;
+
+
+            const palette = ['#ffffff', '#e0e0e0', '#b0b0b0', '#777777', '#3a3a3a', '#ff5500', '#ffaa00', '#db2b2b', '#8b6d43'];
+            const particles = [];
+
+            for (let i = 0; i < 180; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = 3 + Math.random() * 18;
+                particles.push({
+                    x: cx + (Math.random() - 0.5) * 60,
+                    y: cy + (Math.random() - 0.5) * 60,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - 3,
+                    size: Math.floor(14 + Math.random() * 34),
+                    color: palette[Math.floor(Math.random() * palette.length)],
+                    gravity: 0.25 + Math.random() * 0.25,
+                    life: 1.0,
+                    decay: 0.008 + Math.random() * 0.012
+                });
+            }
+
+
+            setTimeout(() => {
+                document.getElementById('bookScreen').style.visibility = 'hidden';
+                document.getElementById('musicControlWrapper').style.visibility = 'hidden';
+            }, 120);
+
+            function animateExplosion() {
+                eCtx.clearRect(0, 0, expCanvas.width, expCanvas.height);
+
+                let alive = false;
+                particles.forEach(p => {
+                    if (p.life <= 0) return;
+                    alive = true;
+
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += p.gravity;
+                    p.life -= p.decay;
+
+                    eCtx.globalAlpha = Math.max(0, p.life);
+                    eCtx.fillStyle = p.color;
+                    eCtx.fillRect(Math.floor(p.x - p.size / 2), Math.floor(p.y - p.size / 2), p.size, p.size);
+                });
+
+                eCtx.globalAlpha = 1;
+                if (alive) {
+                    requestAnimationFrame(animateExplosion);
+                }
+            }
+
+            animateExplosion();
+
+
+            setTimeout(() => {
+                window.location.href = 'index.html';
+            }, 2200);
+        }
+
+        function startInvisibleCountdown() {
+            clearInvisibleCountdown();
+
+            explosionTimer = setTimeout(() => {
+                triggerMinecraftExplosion();
+            }, 8000);
+        }
+
+        function clearInvisibleCountdown() {
+            if (explosionTimer) {
+                clearTimeout(explosionTimer);
+                explosionTimer = null;
+            }
+        }
+
+
+        const pages = [
+            `
+            <p class="font-pixel text-sm sm:text-base text-[#8b2b1d] mb-2">¡Holaaaaaa!</p>
+            <p>Os escribi este libro para desearte una feliz navidad ya que gracias a vos esta navidad es diferente.</p>
+            <p>Esta navidad es mas linda pues tus ojos puede ver, tus palabras pude leer y tambien te pude escuchar.</p>
+            `,
+            `
+            <p class="font-pixel text-sm sm:text-base text-[#1e6e2b] mb-2">Feliz noche buena</p>
+            <p>Te deseo una linda y hermosa noche buena, tan bonita como lo bonito que hiciste vida cuando te conoci, esta es la segunda navidad que estamos juntos jsjsjsk .
+            Talvez no estemos fisicamente juntos pero no olvides que compartimos la mismas neuronas ya que siempre estare en tu corazon jsjsjsk.</p>
+            `,
+            `
+            <p class="font-pixel text-sm sm:text-base text-[#2b5797] mb-2">Me despido</p>
+            <p>Wueño, en fin esto ya es lo ultimo de este texto pero lo nuestro sigue y seguira hasta el dia de nuestra muerte, esto no es un adios sino un hasta pronto.</p>
+            <p>No olvides que os debo una boda y una vida feliz :D</p>
+            `,
+            `
+            <div class="flex flex-col items-center justify-center text-center h-full space-y-5 py-4">
+                <p class="text-3xl sm:text-4xl text-[#8b2b1d]">Feliz navidad Angie;3 </p>
+                <p>Me despido con un fuerte abacho y un bechito ;3</p>
+                <div class="border-b-2 border-dashed border-[#6e522d] w-48 py-1 text-2xl sm:text-3xl text-[#3c2a1a]">
+                    Escrito por: Jion-Chon
+                </div>
+                <p class="text-xl text-[#6e522d]">- 23/12/2026 -</p>
+            </div>
+            `
+        ];
+
+        let currentPage = 0;
+
+        const introScreen = document.getElementById('introScreen');
+        const bookScreen = document.getElementById('bookScreen');
+        const musicControlWrapper = document.getElementById('musicControlWrapper');
+        const readBtn = document.getElementById('readBtn');
+        const discBtn = document.getElementById('discBtn');
+        const pageContent = document.getElementById('pageContent');
+        const pageIndicator = document.getElementById('pageIndicator');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+
+        function renderPage() {
+            pageIndicator.textContent = `Página ${currentPage + 1} de ${pages.length}`;
+            pageContent.classList.remove('page-fade');
+            void pageContent.offsetWidth;
+            pageContent.innerHTML = pages[currentPage];
+            pageContent.classList.add('page-fade');
+
+            prevBtn.disabled = currentPage === 0;
+            nextBtn.disabled = currentPage === pages.length - 1;
+        }
+
+        readBtn.addEventListener('click', () => {
+            introScreen.classList.add('hidden-screen');
+            bookScreen.classList.remove('hidden-screen');
+            musicControlWrapper.classList.remove('hidden-screen');
+            renderPage();
+            startMusic();
+        });
+
+        discBtn.addEventListener('click', toggleMusic);
+
+        prevBtn.addEventListener('click', () => {
+            if (currentPage > 0) {
+                currentPage--;
+                renderPage();
+
+                clearInvisibleCountdown();
+            }
+        });
+
+        nextBtn.addEventListener('click', () => {
+            if (currentPage < pages.length - 1) {
+                currentPage++;
+                renderPage();
+
+
+                if (currentPage === pages.length - 1) {
+                    startInvisibleCountdown();
+                }
+            }
+        });
+    </script>
+</body>
+</html>

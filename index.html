@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feliz Navidad - Mi Árbol Especial</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: linear-gradient(180deg, #ffb6c9 0%, #ffd1dc 50%, #ffe6ed 100%);
+            color: #4a2330;
+            overflow-x: hidden;
+            margin: 0;
+            padding: 0;
+        }
+
+        h1, h2, h3, .font-display {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        .snowflake {
+            position: fixed;
+            top: -20px;
+            color: white;
+            user-select: none;
+            pointer-events: none;
+            z-index: 40;
+            animation: fall linear infinite;
+            text-shadow: 0 0 6px rgba(255, 255, 255, 0.85);
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translateY(-10vh) translateX(0) rotate(0deg);
+                opacity: 0.9;
+            }
+            100% {
+                transform: translateY(110vh) translateX(30px) rotate(360deg);
+                opacity: 0.15;
+            }
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 1; transform: scale(1); filter: brightness(1.3); }
+            50% { opacity: 0.4; transform: scale(0.8); filter: brightness(0.9); }
+        }
+        .light-bulb {
+            animation: twinkle 1.6s infinite ease-in-out;
+        }
+        .light-delay-1 { animation-delay: 0.3s; }
+        .light-delay-2 { animation-delay: 0.7s; }
+        .light-delay-3 { animation-delay: 1.1s; }
+        .light-delay-4 { animation-delay: 1.4s; }
+
+        @keyframes starPulse {
+            0%, 100% { transform: scale(1) rotate(0deg); filter: drop-shadow(0 0 12px #ffe066); }
+            50% { transform: scale(1.12) rotate(5deg); filter: drop-shadow(0 0 22px #fff3b0); }
+        }
+        .tree-star {
+            animation: starPulse 2.2s infinite ease-in-out;
+            transform-origin: center;
+        }
+
+        @keyframes gentleBounce {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+        }
+        .float-indicator {
+            animation: gentleBounce 2s infinite ease-in-out;
+        }
+
+        .gift-tag {
+            background: rgba(255, 253, 247, 0.96);
+            border: 1.5px solid #e5d5b7;
+            box-shadow: 0 2px 6px rgba(74, 35, 48, 0.18);
+            position: absolute;
+            top: 66%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-1.5deg);
+            transform-origin: center center;
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            z-index: 10;
+            pointer-events: none;
+        }
+        .gift-tag::before {
+            content: '';
+            position: absolute;
+            top: -5px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 6px;
+            height: 6px;
+            border-radius: 9999px;
+            background: #e11d48;
+            border: 1px solid white;
+        }
+
+        .gift-item {
+            position: relative;
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.3s ease;
+        }
+        #gifts-dock:not(.gifts-unlocked) .gift-item {
+            cursor: default;
+        }
+        #gifts-dock.gifts-unlocked .gift-item {
+            cursor: pointer;
+        }
+        #gifts-dock.gifts-unlocked .gift-item:hover {
+            transform: translateY(-8px) scale(1.06) rotate(-1.5deg);
+            filter: drop-shadow(0 14px 22px rgba(214, 51, 108, 0.28));
+        }
+        #gifts-dock.gifts-unlocked .gift-item:hover .gift-tag {
+            transform: translate(-50%, -50%) rotate(2deg) scale(1.05);
+        }
+
+        #scroll-track {
+            height: 250vh;
+            position: relative;
+        }
+
+        #sticky-stage {
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        #bg-scene-layer {
+            will-change: transform, opacity, filter;
+            transform-origin: center center;
+        }
+
+        #gifts-dock {
+            position: absolute;
+            left: 50%;
+            bottom: 25vh;
+            transform: translate3d(-50%, 0, 0) scale(1);
+            transform-origin: center center;
+            will-change: transform;
+            z-index: 30;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 1.25rem;
+        }
+
+        .hidden-view {
+            display: none !important;
+        }
+
+        .zoom-progress-track {
+            position: fixed;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 6px;
+            height: 110px;
+            background: rgba(255, 255, 255, 0.45);
+            border-radius: 999px;
+            z-index: 45;
+            overflow: hidden;
+            pointer-events: none;
+        }
+        .zoom-progress-bar {
+            width: 100%;
+            height: 0%;
+            background: linear-gradient(180deg, #f43f5e, #fb7185);
+            border-radius: 999px;
+        }
+
+        .side-characters {
+            position: absolute;
+            bottom: 14px;
+            width: auto;
+            object-fit: contain;
+            pointer-events: none;
+            user-select: none;
+            filter: drop-shadow(0 8px 14px rgba(74, 35, 48, 0.18));
+            z-index: 5;
+        }
+        .char-left {
+            right: 88%;
+            height: 82%;
+            max-width: none;
+        }
+        .char-right {
+            left: 88%;
+            height: 76%;
+            max-width: none;
+        }
+
+        @media (max-width: 639px) {
+            .char-left {
+                right: 82%;
+                height: 62%;
+                bottom: 10px;
+            }
+            .char-right {
+                left: 82%;
+                height: 58%;
+                bottom: 10px;
+            }
+        }
+
+        #ny-countdown-modal {
+            transition: opacity 0.25s ease, visibility 0.25s ease;
+        }
+        #ny-countdown-modal.is-closed {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="snow-container" aria-hidden="true"></div>
+
+    <div id="zoom-progress-ui" class="zoom-progress-track" aria-hidden="true">
+        <div id="zoom-progress-bar" class="zoom-progress-bar"></div>
+    </div>
+
+    <div
+        id="ny-countdown-modal"
+        class="is-closed fixed inset-0 z-50 flex items-center justify-center p-4 bg-rose-950/45 backdrop-blur-sm"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="ny-modal-title"
+    >
+        <div class="w-full max-w-sm rounded-3xl bg-[#fffdf9] border-2 border-amber-300 shadow-2xl p-6 text-center text-[#4a2330]">
+            <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-amber-100 text-amber-600 text-2xl mb-3 shadow-inner">
+                ⏳
+            </div>
+            <h2 id="ny-modal-title" class="text-2xl font-bold text-amber-700 mb-1">
+                Aún no es hora
+            </h2>
+            <p class="text-sm text-rose-900/80 mb-5">
+                El regalo de Año Nuevo se abre el <strong>31 de diciembre a las 9:00 PM</strong>.
+            </p>
+
+            <div class="grid grid-cols-4 gap-2 mb-5">
+                <div class="rounded-2xl bg-amber-50 border border-amber-200 py-3 px-1">
+                    <div id="cd-days" class="font-display text-2xl font-bold text-amber-700 tabular-nums">00</div>
+                    <div class="text-[10px] uppercase tracking-wider text-amber-800/70 font-bold">Días</div>
+                </div>
+                <div class="rounded-2xl bg-amber-50 border border-amber-200 py-3 px-1">
+                    <div id="cd-hours" class="font-display text-2xl font-bold text-amber-700 tabular-nums">00</div>
+                    <div class="text-[10px] uppercase tracking-wider text-amber-800/70 font-bold">Horas</div>
+                </div>
+                <div class="rounded-2xl bg-amber-50 border border-amber-200 py-3 px-1">
+                    <div id="cd-minutes" class="font-display text-2xl font-bold text-amber-700 tabular-nums">00</div>
+                    <div class="text-[10px] uppercase tracking-wider text-amber-800/70 font-bold">Min</div>
+                </div>
+                <div class="rounded-2xl bg-amber-50 border border-amber-200 py-3 px-1">
+                    <div id="cd-seconds" class="font-display text-2xl font-bold text-amber-700 tabular-nums">00</div>
+                    <div class="text-[10px] uppercase tracking-wider text-amber-800/70 font-bold">Seg</div>
+                </div>
+            </div>
+
+            <button
+                id="close-ny-modal"
+                type="button"
+                class="w-full py-2.5 rounded-full bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm shadow-md transition-colors cursor-pointer"
+            >
+                Entendido ✨
+            </button>
+        </div>
+    </div>
+
+    <div id="scroll-track">
+        <div id="sticky-stage" class="flex flex-col justify-between px-4 sm:px-6 lg:px-10">
+
+            <div id="bg-scene-layer" class="w-full h-full max-w-7xl mx-auto flex flex-col justify-between pt-5 pb-28 sm:pb-32">
+
+                <header class="text-center">
+                    <span class="inline-block bg-white/75 backdrop-blur-sm text-rose-600 font-bold text-xs px-4 py-1 rounded-full shadow-sm mb-1.5 border border-rose-200">
+                        🎄 Edición Especial de Navidad ✨
+                    </span>
+                    <h1 class="text-3xl sm:text-5xl font-bold text-rose-700 drop-shadow-sm tracking-tight">
+                        ¡Feliz Navidad!
+                    </h1>
+                </header>
+
+                <div class="flex flex-col items-center justify-center my-auto w-full">
+                    <div class="relative w-full max-w-[230px] sm:max-w-[330px] lg:max-w-[370px] flex justify-center">
+                        <div class="absolute inset-0 bg-white/35 blur-3xl rounded-full scale-75 -z-10"></div>
+
+                        <img
+                            src="personajes2.png"
+                            alt="Personajes izquierda"
+                            class="side-characters char-left"
+                        >
+
+                        <svg viewBox="0 0 360 390" class="w-full h-auto drop-shadow-xl relative z-10" aria-label="Árbol de Navidad estilizado">
+                            <ellipse cx="180" cy="368" rx="115" ry="15" fill="rgba(190, 18, 60, 0.14)" />
+                            <rect x="155" y="295" width="50" height="72" rx="10" fill="#a86d48" />
+                            <rect x="163" y="295" width="12" height="72" rx="5" fill="#bd805a" opacity="0.5" />
+                            <rect x="42" y="242" width="276" height="62" rx="18" fill="#16a34a" />
+                            <rect x="52" y="246" width="256" height="16" rx="8" fill="#22c55e" opacity="0.55" />
+                            <rect x="68" y="192" width="224" height="58" rx="18" fill="#15803d" />
+                            <rect x="78" y="196" width="204" height="14" rx="7" fill="#22c55e" opacity="0.5" />
+                            <rect x="96" y="142" width="168" height="56" rx="18" fill="#16a34a" />
+                            <rect x="106" y="146" width="148" height="12" rx="6" fill="#4ade80" opacity="0.4" />
+                            <rect x="124" y="96" width="112" height="52" rx="16" fill="#15803d" />
+                            <rect x="132" y="100" width="96" height="10" rx="5" fill="#4ade80" opacity="0.4" />
+                            <rect x="150" y="56" width="60" height="46" rx="14" fill="#16a34a" />
+                            <rect x="158" y="60" width="44" height="10" rx="5" fill="#86efac" opacity="0.45" />
+                            <path d="M98 182 Q180 212 262 182" fill="none" stroke="#ffd166" stroke-width="4" stroke-dasharray="6 6" stroke-linecap="round" opacity="0.85"/>
+                            <path d="M62 248 Q180 285 298 248" fill="none" stroke="#fff3b0" stroke-width="4" stroke-dasharray="6 6" stroke-linecap="round" opacity="0.85"/>
+                            <circle cx="165" cy="84" r="7" fill="#f43f5e" />
+                            <circle cx="195" cy="88" r="6" fill="#3b82f6" />
+                            <circle cx="145" cy="128" r="9" fill="#facc15" />
+                            <circle cx="212" cy="125" r="9" fill="#f472b6" />
+                            <circle cx="178" cy="166" r="10" fill="#fb7185" />
+                            <circle cx="122" cy="175" r="9" fill="#60a5fa" />
+                            <circle cx="238" cy="172" r="9" fill="#fde047" />
+                            <circle cx="100" cy="226" r="11" fill="#f43f5e" />
+                            <circle cx="160" cy="224" r="10" fill="#c084fc" />
+                            <circle cx="222" cy="228" r="11" fill="#38bdf8" />
+                            <circle cx="268" cy="222" r="9" fill="#facc15" />
+                            <circle cx="78" cy="276" r="11" fill="#facc15" />
+                            <circle cx="136" cy="278" r="11" fill="#fb7185" />
+                            <circle cx="196" cy="276" r="12" fill="#60a5fa" />
+                            <circle cx="256" cy="278" r="11" fill="#f472b6" />
+                            <circle cx="292" cy="270" r="9" fill="#f43f5e" />
+                            <circle class="light-bulb" cx="180" cy="106" r="5" fill="#fff9c4" />
+                            <circle class="light-bulb light-delay-1" cx="128" cy="148" r="5" fill="#ffeb3b" />
+                            <circle class="light-bulb light-delay-2" cx="232" cy="148" r="5" fill="#ffcdd2" />
+                            <circle class="light-bulb light-delay-3" cx="150" cy="196" r="5.5" fill="#fff59d" />
+                            <circle class="light-bulb light-delay-4" cx="206" cy="198" r="5.5" fill="#b3e5fc" />
+                            <circle class="light-bulb light-delay-1" cx="88" cy="248" r="5.5" fill="#fff9c4" />
+                            <circle class="light-bulb light-delay-2" cx="176" cy="250" r="6" fill="#ffeb3b" />
+                            <circle class="light-bulb light-delay-3" cx="272" cy="248" r="5.5" fill="#f8bbd0" />
+                            <circle class="light-bulb light-delay-4" cx="110" cy="288" r="5" fill="#fff59d" />
+                            <circle class="light-bulb" cx="232" cy="286" r="5" fill="#fff9c4" />
+                            <g class="tree-star">
+                                <path d="M180 12 L189 32 L211 35 L195 50 L199 71 L180 61 L161 71 L165 50 L149 35 L171 32 Z" fill="#facc15" stroke="#fde047" stroke-width="2" stroke-linejoin="round" />
+                                <circle cx="180" cy="43" r="6" fill="#fff9c4" opacity="0.85" />
+                            </g>
+                        </svg>
+
+                        <img
+                            src="personajes1.png"
+                            alt="Personajes derecha"
+                            class="side-characters char-right"
+                        >
+                    </div>
+                </div>
+
+                <div class="h-4"></div>
+            </div>
+
+            <div id="gifts-overlay-title" class="pointer-events-none fixed top-6 left-1/2 -translate-x-1/2 z-30 text-center opacity-0">
+                <span class="inline-block bg-white/85 backdrop-blur-md text-rose-700 font-display font-bold text-lg sm:text-2xl px-6 py-2 rounded-full shadow-lg border border-rose-200">
+                     Abre los regalos jsjsjsk
+                </span>
+            </div>
+
+            <div id="scroll-hint" class="fixed bottom-2 left-1/2 -translate-x-1/2 z-35 pointer-events-none float-indicator">
+                <span class="inline-flex items-center gap-1.5 bg-white/80 backdrop-blur-sm text-rose-700 text-[11px] sm:text-xs font-bold px-3.5 py-1 rounded-full shadow-sm border border-rose-200">
+                    Desliza abajo para abrir los regalos:3
+                </span>
+            </div>
+
+            <div id="scroll-lock-toast" class="fixed bottom-14 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-300">
+                <span class="inline-block bg-rose-600/95 backdrop-blur-sm text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-full shadow-lg whitespace-nowrap">
+                    Desliza abajo para abrir los regalos:3
+                </span>
+            </div>
+
+            <div id="gifts-dock" class="w-full max-w-[340px] sm:max-w-[440px]">
+
+                <a href="./Leeme.html" data-gift="red" class="gift-item flex flex-col items-center group focus:outline-none">
+                    <svg viewBox="0 0 140 130" class="w-20 h-18 sm:w-28 sm:h-24 drop-shadow-md">
+                        <path d="M70 36 C45 10, 25 22, 42 40 C50 48, 65 44, 70 36 Z" fill="#e11d48" />
+                        <path d="M70 36 C95 10, 115 22, 98 40 C90 48, 75 44, 70 36 Z" fill="#f43f5e" />
+                        <rect x="20" y="54" width="100" height="66" rx="14" fill="#ffffff" stroke="#e11d48" stroke-width="5" />
+                        <rect x="61" y="54" width="18" height="66" fill="#e11d48" />
+                        <rect x="14" y="38" width="112" height="24" rx="8" fill="#ffffff" stroke="#e11d48" stroke-width="5" />
+                        <rect x="61" y="38" width="18" height="24" fill="#f43f5e" />
+                        <circle cx="70" cy="36" r="8" fill="#be123c" />
+                    </svg>
+                    <div class="gift-tag rounded-md px-1.5 py-0.5 text-[8px] sm:text-[9px] font-bold text-rose-700 whitespace-nowrap leading-tight">
+                        <span id="tag-text-red">Leeme:3</span>
+                    </div>
+                </a>
+
+                <a href="./Jon AI.html" data-gift="blue" class="gift-item flex flex-col items-center group focus:outline-none">
+                    <svg viewBox="0 0 150 130" class="w-24 h-18 sm:w-32 sm:h-24 drop-shadow-md">
+                        <path d="M75 42 C48 14, 28 28, 45 46 C54 54, 68 50, 75 42 Z" fill="#2563eb" />
+                        <path d="M75 42 C102 14, 122 28, 105 46 C96 54, 82 50, 75 42 Z" fill="#3b82f6" />
+                        <rect x="15" y="60" width="120" height="60" rx="14" fill="#ffffff" stroke="#2563eb" stroke-width="5" />
+                        <rect x="65" y="60" width="20" height="60" fill="#2563eb" />
+                        <rect x="10" y="44" width="130" height="22" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="5" />
+                        <rect x="65" y="44" width="20" height="22" fill="#3b82f6" />
+                        <circle cx="75" cy="42" r="8" fill="#1d4ed8" />
+                    </svg>
+                    <div class="gift-tag rounded-md px-1.5 py-0.5 text-[8px] sm:text-[9px] font-bold text-blue-700 whitespace-nowrap leading-tight">
+                        <span id="tag-text-blue">Jon AI</span>
+                    </div>
+                </a>
+
+                <a href="./Año nuevo.html" data-gift="gold" class="gift-item flex flex-col items-center group focus:outline-none">
+                    <svg viewBox="0 0 140 135" class="w-20 h-18 sm:w-28 sm:h-24 drop-shadow-md">
+                        <path d="M70 34 C46 8, 24 20, 42 38 C50 46, 65 42, 70 34 Z" fill="#f59e0b" />
+                        <path d="M70 34 C94 8, 116 20, 98 38 C90 46, 75 42, 70 34 Z" fill="#fbbf24" />
+                        <rect x="24" y="52" width="92" height="72" rx="14" fill="#ffe4e6" stroke="#f59e0b" stroke-width="5" />
+                        <rect x="61" y="52" width="18" height="72" fill="#f59e0b" />
+                        <rect x="18" y="36" width="104" height="24" rx="8" fill="#fff1f2" stroke="#f59e0b" stroke-width="5" />
+                        <rect x="61" y="36" width="18" height="24" fill="#fbbf24" />
+                        <circle cx="70" cy="34" r="8" fill="#d97706" />
+                    </svg>
+                    <div class="gift-tag rounded-md px-1.5 py-0.5 text-[8px] sm:text-[9px] font-bold text-amber-700 whitespace-nowrap leading-tight">
+                        <span id="tag-text-gold">Hasta año nuevo</span>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function createSnow() {
+            const container = document.getElementById('snow-container');
+            const snowChars = ['❄', '•', '✧', '·'];
+            const count = 35;
+
+            for (let i = 0; i < count; i++) {
+                const flake = document.createElement('div');
+                flake.className = 'snowflake';
+                flake.textContent = snowChars[Math.floor(Math.random() * snowChars.length)];
+                flake.style.left = Math.random() * 100 + 'vw';
+                flake.style.fontSize = (Math.random() * 14 + 10) + 'px';
+                flake.style.animationDuration = (Math.random() * 7 + 7) + 's';
+                flake.style.animationDelay = (Math.random() * 6) + 's';
+                container.appendChild(flake);
+            }
+        }
+
+        const scrollTrack = document.getElementById('scroll-track');
+        const bgSceneLayer = document.getElementById('bg-scene-layer');
+        const giftsDock = document.getElementById('gifts-dock');
+        const scrollHint = document.getElementById('scroll-hint');
+        const giftsOverlayTitle = document.getElementById('gifts-overlay-title');
+        const zoomProgressBar = document.getElementById('zoom-progress-bar');
+
+        let currentScrollProgress = 0;
+        let toastTimeout = null;
+        let ticking = false;
+
+        function showScrollLockToast() {
+            const toast = document.getElementById('scroll-lock-toast');
+            toast.style.opacity = '1';
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.style.opacity = '0';
+            }, 2200);
+        }
+
+        function updateScrollScene() {
+            const maxScroll = Math.max(1, scrollTrack.offsetHeight - window.innerHeight);
+            const rawProgress = Math.max(0, Math.min(1, window.scrollY / maxScroll));
+            currentScrollProgress = rawProgress;
+
+            if (rawProgress >= 0.6) {
+                giftsDock.classList.add('gifts-unlocked');
+            } else {
+                giftsDock.classList.remove('gifts-unlocked');
+            }
+
+            const progress = 1 - Math.pow(1 - rawProgress, 2.2);
+            zoomProgressBar.style.height = (rawProgress * 100).toFixed(1) + '%';
+
+            const bgOpacity = Math.max(0.12, 1 - (progress * 0.92));
+            const bgBlur = progress * 14;
+            const bgScale = 1 - (progress * 0.08);
+            bgSceneLayer.style.opacity = bgOpacity.toFixed(3);
+            bgSceneLayer.style.filter = `blur(${bgBlur.toFixed(1)}px)`;
+            bgSceneLayer.style.transform = `scale(${bgScale.toFixed(3)})`;
+            bgSceneLayer.style.pointerEvents = rawProgress > 0.65 ? 'none' : 'auto';
+
+            scrollHint.style.opacity = Math.max(0, 1 - rawProgress * 4).toFixed(2);
+
+            const titleOpacity = Math.max(0, Math.min(1, (rawProgress - 0.55) / 0.3));
+            giftsOverlayTitle.style.opacity = titleOpacity.toFixed(2);
+
+            const isMobile = window.innerWidth < 640;
+            const targetScale = isMobile ? 1.55 : 2.15;
+            const currentScale = 1 + progress * (targetScale - 1);
+            const moveUpVh = progress * (isMobile ? -13 : -9);
+
+            giftsDock.style.transform = `translate3d(-50%, ${moveUpVh.toFixed(2)}vh, 0) scale(${currentScale.toFixed(3)})`;
+
+            ticking = false;
+        }
+
+        function onScroll() {
+            if (!ticking) {
+                window.requestAnimationFrame(updateScrollScene);
+                ticking = true;
+            }
+        }
+
+        window.addEventListener('scroll', onScroll, { passive: true });
+        window.addEventListener('resize', () => window.requestAnimationFrame(updateScrollScene));
+
+        const nyModal = document.getElementById('ny-countdown-modal');
+        const closeNyModalBtn = document.getElementById('close-ny-modal');
+        const cdDays = document.getElementById('cd-days');
+        const cdHours = document.getElementById('cd-hours');
+        const cdMinutes = document.getElementById('cd-minutes');
+        const cdSeconds = document.getElementById('cd-seconds');
+        let countdownInterval = null;
+
+        function getNextNewYearUnlockDate(now = new Date()) {
+            let target = new Date(now.getFullYear(), 11, 31, 21, 0, 0, 0);
+            if (now >= target && (now.getMonth() > 11 || (now.getMonth() === 11 && now.getDate() > 31))) {
+                target = new Date(now.getFullYear() + 1, 11, 31, 21, 0, 0, 0);
+            }
+            return target;
+        }
+
+        function isNewYearGiftUnlocked(now = new Date()) {
+            const year = now.getFullYear();
+            const unlockTime = new Date(year, 11, 31, 21, 0, 0, 0);
+            return now >= unlockTime;
+        }
+
+        function updateCountdown() {
+            const now = new Date();
+            const target = getNextNewYearUnlockDate(now);
+            const diff = Math.max(0, target - now);
+
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+            const minutes = Math.floor((diff / (1000 * 60)) % 60);
+            const seconds = Math.floor((diff / 1000) % 60);
+
+            cdDays.textContent = String(days).padStart(2, '0');
+            cdHours.textContent = String(hours).padStart(2, '0');
+            cdMinutes.textContent = String(minutes).padStart(2, '0');
+            cdSeconds.textContent = String(seconds).padStart(2, '0');
+        }
+
+        function openCountdownModal() {
+            updateCountdown();
+            nyModal.classList.remove('is-closed');
+            clearInterval(countdownInterval);
+            countdownInterval = setInterval(updateCountdown, 1000);
+        }
+
+        function closeCountdownModal() {
+            nyModal.classList.add('is-closed');
+            clearInterval(countdownInterval);
+        }
+
+        closeNyModalBtn.addEventListener('click', closeCountdownModal);
+        nyModal.addEventListener('click', (e) => {
+            if (e.target === nyModal) closeCountdownModal();
+        });
+
+        document.querySelectorAll('#gifts-dock .gift-item').forEach((link) => {
+            link.addEventListener('click', (e) => {
+                if (currentScrollProgress < 0.6) {
+                    e.preventDefault();
+                    showScrollLockToast();
+                    const targetScroll = Math.max(0, scrollTrack.offsetHeight - window.innerHeight);
+                    window.scrollTo({ top: targetScroll, behavior: 'smooth' });
+                    return;
+                }
+
+                if (link.dataset.gift === 'gold' && !isNewYearGiftUnlocked()) {
+                    e.preventDefault();
+                    openCountdownModal();
+                }
+            });
+        });
+
+        window.onload = function() {
+            createSnow();
+            updateScrollScene();
+        };
+    </script>
+</body>
+</html>
